@@ -78,8 +78,12 @@ def download(name: str) -> str:
     if size < MIN_BYTES[name]:
         raise SystemExit(f"{name} is only {size} bytes; GitHub file looks wrong")
     with open(path, "rb") as fh:
-        head = fh.read(64).lstrip().lower()
-    if head.startswith(b"<!doctype") or head.startswith(b"<html") or head.startswith(b"404"):
+        head = fh.read(200).lstrip().lower()
+    looks_like_html = head.startswith(b"<!doctype") or head.startswith(b"<html")
+    if name.endswith(".html"):
+        if not looks_like_html:
+            raise SystemExit(f"{name} download is not the expected HTML file")
+    elif looks_like_html or head.startswith(b"404"):
         raise SystemExit(f"{name} download is not the expected file")
     print(f"downloaded {name} ({size} bytes)")
     return path
