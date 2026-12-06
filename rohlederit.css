@@ -1,0 +1,309 @@
+/* Rohleder IT skin for immich-drop invite links — modelled on the authentik
+   flow page at auth.rldr.it (dark PatternFly card, Red Hat fonts, blue primary). */
+
+@import url("https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500&family=Red+Hat+Text:wght@400;500;700&display=swap");
+
+:root,
+html.dark {
+  --rit-page: #151619;
+  --rit-card: #1b1d21;
+  --rit-line: #4f5255;
+  --rit-text: #e0e0e0;
+  --rit-muted: #b8bbbe;
+  --rit-faint: #8a8d90;
+  --rit-blue: #0066cc;
+  --rit-blue-hover: #004080;
+  --rit-link: #73bcf7;
+  --rit-danger: #fe5142;
+}
+
+html,
+body {
+  background: var(--rit-page) !important;
+  color: var(--rit-text) !important;
+  font-family: "Red Hat Text", system-ui, sans-serif;
+}
+
+.rit-page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 0 24px;
+}
+
+.lang-bar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  gap: 4px;
+}
+
+.lang-bar button {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--rit-muted);
+  font: 500 0.85rem/1 "Red Hat Text", sans-serif;
+  padding: 6px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.lang-bar button[aria-pressed="true"] {
+  color: var(--rit-text);
+  box-shadow: inset 0 -2px 0 var(--rit-link);
+}
+
+.rit-card {
+  width: min(560px, 100%);
+  background: var(--rit-card);
+  box-shadow: 0 4px 8px rgba(3, 3, 3, 0.48), 0 0 4px rgba(3, 3, 3, 0.24);
+  padding: 40px 24px 32px;
+}
+
+.rit-logo {
+  display: block;
+  width: min(300px, 78%);
+  height: auto;
+  margin: 8px auto 40px;
+}
+
+.rit-title {
+  margin: 0 0 8px;
+  font: 400 1.75rem/1.3 "Red Hat Display", "Red Hat Text", sans-serif;
+  color: var(--rit-text);
+}
+
+.rit-lead {
+  margin: 0 0 6px;
+  color: var(--rit-muted);
+  line-height: 1.5;
+}
+
+.rit-meta {
+  margin: 0 0 24px;
+  color: var(--rit-faint);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.rit-meta:empty {
+  display: none;
+}
+
+.rit-field {
+  margin: 24px 0 0;
+}
+
+.rit-label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.rit-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  color: var(--rit-text);
+  border: 0;
+  border-bottom: 1px solid var(--rit-line);
+  border-radius: 0;
+  padding: 6px 8px;
+  font: 400 1rem/1.5 "Red Hat Text", sans-serif;
+}
+
+.rit-input:focus {
+  outline: none;
+  border-bottom: 2px solid var(--rit-link);
+  padding-bottom: 5px;
+}
+
+.rit-help {
+  margin: 8px 0 0;
+  color: var(--rit-faint);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.rit-error {
+  margin: 8px 0 0;
+  color: var(--rit-danger);
+  font-size: 0.875rem;
+}
+
+.rit-btn {
+  appearance: none;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 3px;
+  padding: 7px 16px;
+  font: 400 1rem/1.5 "Red Hat Text", sans-serif;
+  cursor: pointer;
+  text-align: center;
+}
+
+.rit-btn--primary {
+  background: var(--rit-blue);
+  color: #fff;
+  border: 1px solid var(--rit-blue);
+}
+
+.rit-btn--primary:hover {
+  background: var(--rit-blue-hover);
+  border-color: var(--rit-blue-hover);
+}
+
+.rit-btn--secondary {
+  background: transparent;
+  color: var(--rit-link);
+  border: 1px solid var(--rit-link);
+}
+
+.rit-btn--secondary:hover {
+  box-shadow: inset 0 0 0 1px var(--rit-link);
+}
+
+.rit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#pwGate .rit-btn {
+  margin-top: 32px;
+}
+
+.rit-drop {
+  margin: 24px 0 0;
+  padding: 20px 16px;
+  border: 1px dashed var(--rit-line);
+  border-radius: 3px;
+  text-align: center;
+  background: transparent;
+}
+
+.rit-drop.drag-over {
+  border-color: var(--rit-link);
+  background: rgba(115, 188, 247, 0.06);
+}
+
+.rit-drop .dropzone-text {
+  margin-bottom: 16px;
+  color: var(--rit-muted);
+  font-size: 0.95rem;
+}
+
+.rit-drop .rit-btn + .rit-btn {
+  margin-top: 12px;
+}
+
+.rit-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  color: var(--rit-muted);
+  font-size: 0.95rem;
+}
+
+.rit-divider::before,
+.rit-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--rit-line);
+}
+
+.upload-panel {
+  width: min(560px, 100%);
+  margin-top: 16px;
+  padding: 0 0;
+}
+
+.upload-panel.is-empty {
+  display: none;
+}
+
+.upload-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: var(--rit-muted);
+  font-size: 0.85rem;
+  margin: 0 12px 8px;
+}
+
+.upload-summary button {
+  appearance: none;
+  border: 1px solid var(--rit-line);
+  background: transparent;
+  color: var(--rit-text);
+  border-radius: 3px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font: 400 0.8rem/1.4 "Red Hat Text", sans-serif;
+}
+
+.upload-item {
+  background: var(--rit-card);
+  border-color: #2e3135;
+  border-radius: 3px;
+}
+
+#topBanner.banner--ok {
+  display: none !important;
+}
+
+#topBanner.banner {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(520px, calc(100% - 24px));
+  border-radius: 3px;
+  font-size: 0.875rem;
+}
+
+.rit-footer {
+  margin-top: 24px;
+  color: var(--rit-faint);
+  font-size: 0.85rem;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  html,
+  body {
+    background: var(--rit-card) !important;
+  }
+  .rit-page {
+    padding-top: 48px;
+  }
+  .rit-card {
+    box-shadow: none;
+    padding: 32px 20px 28px;
+  }
+  .rit-logo {
+    margin-bottom: 32px;
+  }
+}

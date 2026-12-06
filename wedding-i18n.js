@@ -1,5 +1,50 @@
-/* Wedding guest page: EN/ES/DE copy, gallery picker, video-message shortcut. */
+/* Guest pages: EN/ES/DE copy, gallery picker, video shortcut.
+   <body data-brand="rit"> (invite links) layers Rohleder IT copy over the wedding strings. */
 (function () {
+  var BRAND = (document.body && document.body.getAttribute("data-brand")) || "wedding";
+
+  var RIT = {
+    en: {
+      docTitle: "Upload — Rohleder IT",
+      title: "Upload photos & videos",
+      lead: "Add your photos and videos to the shared album. No account needed.",
+      record: "Record a video",
+      or: "Or",
+      hint: "Large videos are fine. Keep this page open until all uploads show as saved.",
+      pwLabel: "Password",
+      pwPrompt: "This upload link is protected. Enter the password you received.",
+      album: "Album",
+      expires: "Valid until",
+      inactive: "This upload link is no longer active."
+    },
+    es: {
+      docTitle: "Subir — Rohleder IT",
+      title: "Subir fotos y videos",
+      lead: "Agrega tus fotos y videos al álbum compartido. No hace falta una cuenta.",
+      record: "Grabar un video",
+      or: "O",
+      hint: "Los videos grandes también funcionan. Deja esta página abierta hasta que todo aparezca como guardado.",
+      pwLabel: "Contraseña",
+      pwPrompt: "Este enlace está protegido. Escribe la contraseña que recibiste.",
+      album: "Álbum",
+      expires: "Válido hasta el",
+      inactive: "Este enlace ya no está activo."
+    },
+    de: {
+      docTitle: "Hochladen — Rohleder IT",
+      title: "Fotos & Videos hochladen",
+      lead: "Füge deine Fotos und Videos zum geteilten Album hinzu. Kein Konto nötig.",
+      record: "Video aufnehmen",
+      or: "Oder",
+      hint: "Auch große Videos funktionieren. Lass diese Seite offen, bis alles als gespeichert angezeigt wird.",
+      pwLabel: "Passwort",
+      pwPrompt: "Dieser Upload-Link ist geschützt. Gib das Passwort ein, das du bekommen hast.",
+      album: "Album",
+      expires: "Gültig bis",
+      inactive: "Dieser Upload-Link ist nicht mehr aktiv."
+    }
+  };
+
   var STRINGS = {
     en: {
       htmlLang: "en",
@@ -20,6 +65,7 @@
       pwUnlock: "Continue",
       pwEmpty: "Please enter the password.",
       pwBad: "That password is not correct.",
+      pwNetwork: "Could not check the password. Please try again.",
       pwOk: "Thank you. You can upload now.",
       queued: "Waiting",
       sending: "Sending",
@@ -48,6 +94,7 @@
       pwUnlock: "Continuar",
       pwEmpty: "Escribe la contraseña.",
       pwBad: "Esa contraseña no es correcta.",
+      pwNetwork: "No se pudo comprobar la contraseña. Inténtalo de nuevo.",
       pwOk: "Gracias. Ya puedes subir.",
       queued: "En espera",
       sending: "Enviando",
@@ -76,6 +123,7 @@
       pwUnlock: "Weiter",
       pwEmpty: "Bitte das Passwort eingeben.",
       pwBad: "Dieses Passwort stimmt nicht.",
+      pwNetwork: "Das Passwort konnte nicht geprüft werden. Bitte nochmal versuchen.",
       pwOk: "Danke. Du kannst jetzt hochladen.",
       queued: "Wartet",
       sending: "Wird gesendet",
@@ -88,6 +136,7 @@
   };
 
   var current = "en";
+  var langListeners = [];
 
   function detectLang() {
     try {
@@ -101,12 +150,17 @@
   }
 
   function t(key) {
+    if (BRAND === "rit") {
+      var o = RIT[current][key] || RIT.en[key];
+      if (o) return o;
+    }
     return STRINGS[current][key] || STRINGS.en[key] || key;
   }
 
   function applyCopy() {
     document.documentElement.lang = t("htmlLang");
-    document.documentElement.classList.remove("dark");
+    document.documentElement.classList.toggle("dark", BRAND === "rit");
+    if (BRAND === "rit") document.title = t("docTitle");
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       el.textContent = t(el.getAttribute("data-i18n"));
     });
@@ -115,6 +169,7 @@
     });
     refreshSummary();
     translateStatuses();
+    langListeners.forEach(function (fn) { try { fn(current); } catch (e) {} });
   }
 
   function setLang(lang) {
@@ -134,8 +189,9 @@
     var record = document.getElementById("btnRecordVideo");
     var recInput = document.getElementById("videoMessageInput");
     if (record && recInput) {
-      record.onclick = function () {
-        try { recInput.value = ""; } catch (e) {}
+      record.onclick = function (e) {
+        if (e) e.stopPropagation();
+        try { recInput.value = ""; } catch (err) {}
         recInput.click();
       };
       recInput.addEventListener("change", function () {
@@ -150,8 +206,9 @@
     }
     var pick = document.getElementById("btnMobilePick");
     if (pick && fi) {
-      pick.onclick = function () {
-        try { fi.value = ""; } catch (e) {}
+      pick.onclick = function (e) {
+        if (e) e.stopPropagation();
+        try { fi.value = ""; } catch (err) {}
         fi.click();
       };
     }
@@ -222,5 +279,9 @@
     boot();
   }
 
-  window.__wedding = { t: t, setLang: setLang };
+  window.__wedding = {
+    t: t,
+    setLang: setLang,
+    onLang: function (fn) { langListeners.push(fn); }
+  };
 })();

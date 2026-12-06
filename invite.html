@@ -1,52 +1,49 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Angie &amp; Mischa — photos &amp; videos</title>
+  <meta name="robots" content="noindex, nofollow">
+  <title>Upload — Rohleder IT</title>
   <link rel="stylesheet" href="/static/styles.css">
-  <link rel="stylesheet" href="/static/wedding.css">
+  <link rel="stylesheet" href="/static/rohlederit.css">
 </head>
-<body>
+<body data-brand="rit">
   <div id="topBanner" class="banner hidden"></div>
 
-  <main class="wedding">
-    <div class="lang-bar" role="group" aria-label="Language">
-      <button type="button" data-lang="en">EN</button>
-      <button type="button" data-lang="es">ES</button>
-      <button type="button" data-lang="de">DE</button>
-    </div>
+  <div class="lang-bar" role="group" aria-label="Language">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="es">ES</button>
+    <button type="button" data-lang="de">DE</button>
+  </div>
 
-    <section class="card-paper">
-      <div class="seal" aria-hidden="true">A &amp; M</div>
-      <p class="kicker" data-i18n="kicker">We're getting married</p>
-      <h1 class="names" data-i18n="names">Angie &amp; Mischa</h1>
-      <p class="meta" data-i18n="meta">December 19 2026 · Bogotá, Colombia</p>
+  <main class="rit-page">
+    <section class="rit-card">
+      <img class="rit-logo" src="/static/rohlederit-logo.png" alt="Rohleder IT" width="479" height="84">
 
-      <p class="lead" data-i18n="lead">Tell us about funny, exciting events that happened during the wedding or just leave us a message!</p>
-      <p class="copy" data-i18n="copy">Please also upload all of your photos and videos here.</p>
+      <h1 class="rit-title" data-i18n="title">Upload photos &amp; videos</h1>
+      <p class="rit-lead" data-i18n="lead">Add your photos and videos to the shared album. No account needed.</p>
+      <p id="inviteMeta" class="rit-meta"></p>
 
-      <div id="pwGate" class="pw-gate hidden">
-        <p data-i18n="pwPrompt">This link is protected. Enter the password to continue.</p>
-        <div class="pw-row">
-          <input id="pwInput" type="password" autocomplete="off">
-          <button type="button" id="btnPw" data-i18n="pwUnlock">Continue</button>
+      <div id="pwGate" class="hidden">
+        <div class="rit-field">
+          <label class="rit-label" for="pwInput" data-i18n="pwLabel">Password</label>
+          <input id="pwInput" class="rit-input" type="password" autocomplete="off">
+          <p class="rit-help" data-i18n="pwPrompt">This upload link is protected. Enter the password you received.</p>
+          <p id="pwError" class="rit-error hidden"></p>
         </div>
-        <p id="pwError" class="pw-error hidden"></p>
+        <button type="button" id="btnPw" class="rit-btn rit-btn--primary" data-i18n="pwUnlock">Continue</button>
       </div>
 
-      <div id="dropzone" class="dropzone wedding-drop">
+      <div id="dropzone" class="rit-drop">
         <div class="dropzone-text" data-i18n="drop">Drop photos or videos here</div>
         <input id="fileInput" class="sr-only" type="file" accept="image/*,video/*" multiple>
         <input id="videoMessageInput" class="sr-only" type="file" accept="video/*" capture="user">
-        <div class="actions">
-          <button type="button" id="btnMobilePick" class="btn-gold" data-i18n="pick">Choose photos &amp; videos</button>
-          <button type="button" id="btnRecordVideo" class="btn-outline" data-i18n="record">Leave a video message</button>
-        </div>
-        <p id="dropHint" class="hint" data-i18n="hint">No account needed. Choose files from your phone, or record a short video.</p>
+        <button type="button" id="btnMobilePick" class="rit-btn rit-btn--primary" data-i18n="pick">Choose photos &amp; videos</button>
+        <div class="rit-divider" data-i18n="or">Or</div>
+        <button type="button" id="btnRecordVideo" class="rit-btn rit-btn--secondary" data-i18n="record">Record a video</button>
+        <p id="dropHint" class="rit-help" data-i18n="hint">Large videos are fine. Keep this page open until all uploads show as saved.</p>
       </div>
-
-      <p class="thanks" data-i18n="thanks">We would be very happy about every memory you share.</p>
     </section>
 
     <section id="uploadPanel" class="upload-panel is-empty">
@@ -59,6 +56,8 @@
       </div>
       <div id="items"></div>
     </section>
+
+    <footer class="rit-footer">Rohleder IT</footer>
   </main>
 
   <div class="sr-only" aria-hidden="true">
@@ -67,88 +66,105 @@
     <span id="countDone">0</span>
     <span id="countDup">0</span>
     <span id="countErr">0</span>
-    <span id="liAlbum"></span>
-    <span id="liType"></span>
-    <span id="liUses"></span>
-    <span id="liExpires"></span>
-    <span id="liStatus"></span>
   </div>
 
   <script src="/static/app.js"></script>
   <script src="/static/wedding-i18n.js"></script>
   <script>
     (async function () {
-      try {
-        var parts = (location.pathname || "").split("/").filter(Boolean);
-        var token = parts[1];
-        var r = await fetch("/api/invite/" + token);
-        var j = await r.json();
-        var set = function (id, value) {
+      var t = window.__wedding ? window.__wedding.t : function (k) { return k; };
+      var parts = (location.pathname || "").split("/").filter(Boolean);
+      var token = parts[1];
+      var dz = document.getElementById("dropzone");
+      var fi = document.getElementById("fileInput");
+      var pwGate = document.getElementById("pwGate");
+      var meta = document.getElementById("inviteMeta");
+      var info = null;
+
+      function setUploadsEnabled(on) {
+        dz.classList.toggle("hidden", !on);
+        if (fi) fi.disabled = !on;
+        ["btnMobilePick", "btnRecordVideo"].forEach(function (id) {
           var el = document.getElementById(id);
-          if (el) el.textContent = value;
+          if (el) el.disabled = !on;
+        });
+      }
+
+      function renderMeta() {
+        if (!info) return;
+        var bits = [];
+        if (!info.active) {
+          meta.textContent = t("inactive");
+          return;
+        }
+        if (info.albumName) bits.push(t("album") + ": " + info.albumName);
+        if (info.expiresAt) {
+          var d = new Date(info.expiresAt);
+          bits.push(t("expires") + " " + d.toLocaleDateString(document.documentElement.lang || "en", { day: "numeric", month: "long", year: "numeric" }));
+        }
+        meta.textContent = bits.join(" · ");
+      }
+
+      if (window.__wedding) window.__wedding.onLang(renderMeta);
+
+      try {
+        var r = await fetch("/api/invite/" + token);
+        info = await r.json();
+      } catch (e) {
+        return;
+      }
+      renderMeta();
+
+      if (!info.active) {
+        setUploadsEnabled(false);
+        return;
+      }
+
+      if (info.passwordRequired && !info.authorized) {
+        pwGate.classList.remove("hidden");
+        setUploadsEnabled(false);
+        var pwInput = document.getElementById("pwInput");
+        var btnPw = document.getElementById("btnPw");
+        var pwError = document.getElementById("pwError");
+        var showError = function (key) {
+          pwError.setAttribute("data-i18n", key);
+          pwError.textContent = t(key);
+          pwError.classList.remove("hidden");
         };
-        set("liAlbum", j.albumName || j.albumId || "--");
-        set("liType", j.oneTime ? "One-time" : (j.maxUses < 0 ? "Indefinite" : "Up to " + j.maxUses + " uses"));
-        set("liUses", typeof j.remaining === "number" ? String(j.remaining) : "--");
-        set("liExpires", j.expiresAt ? new Date(j.expiresAt).toLocaleString() : "No expiry");
-        set("liStatus", j.active ? "Active" : ("Inactive" + (j.inactiveReason ? " (" + j.inactiveReason + ")" : "")));
-        var dz = document.getElementById("dropzone");
-        var fi = document.getElementById("fileInput");
-        var itemsEl = document.getElementById("items");
-        var pwGate = document.getElementById("pwGate");
-        if (j.passwordRequired && !j.authorized) {
-          pwGate.classList.remove("hidden");
-          dz.style.opacity = "0.5";
-          if (fi) fi.disabled = true;
-          var pick = document.getElementById("btnMobilePick");
-          var rec = document.getElementById("btnRecordVideo");
-          if (pick) pick.disabled = true;
-          if (rec) rec.disabled = true;
-          var pwInput = document.getElementById("pwInput");
-          var btnPw = document.getElementById("btnPw");
-          var pwError = document.getElementById("pwError");
-          var doAuth = async function () {
-            var copy = window.__wedding ? window.__wedding.t : function (k) { return k; };
-            pwError.classList.add("hidden");
-            var pw = (pwInput && pwInput.value) ? pwInput.value.trim() : "";
-            if (!pw) {
-              pwError.textContent = copy("pwEmpty");
-              pwError.classList.remove("hidden");
+        var doAuth = async function () {
+          pwError.classList.add("hidden");
+          var pw = pwInput.value || "";
+          if (!pw.trim()) {
+            showError("pwEmpty");
+            return;
+          }
+          btnPw.disabled = true;
+          try {
+            var rr = await fetch("/api/invite/" + token + "/auth", {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              body: JSON.stringify({ password: pw.trim() })
+            });
+            var jj = await rr.json().catch(function () { return {}; });
+            if (!rr.ok || !jj.authorized) {
+              showError("pwBad");
               return;
             }
-            try {
-              var rr = await fetch("/api/invite/" + token + "/auth", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                body: JSON.stringify({ password: pw })
-              });
-              var jj = await rr.json().catch(function () { return {}; });
-              if (!rr.ok || !jj.authorized) {
-                pwError.textContent = copy("pwBad");
-                pwError.classList.remove("hidden");
-                return;
-              }
-              pwGate.classList.add("hidden");
-              dz.style.opacity = "1";
-              if (fi) fi.disabled = false;
-              if (pick) pick.disabled = false;
-              if (rec) rec.disabled = false;
-              itemsEl.textContent = "";
-            } catch (e) {
-              pwError.textContent = copy("pwBad");
-              pwError.classList.remove("hidden");
-            }
-          };
-          if (btnPw) btnPw.onclick = doAuth;
-          if (pwInput) pwInput.addEventListener("keydown", function (e) {
-            if (e.key === "Enter") { e.preventDefault(); doAuth(); }
-          });
-        }
-        if (!j.active) {
-          dz.style.opacity = "0.5";
-          if (fi) fi.disabled = true;
-        }
-      } catch (e) {}
+            pwGate.classList.add("hidden");
+            setUploadsEnabled(true);
+          } catch (e) {
+            showError("pwNetwork");
+          } finally {
+            btnPw.disabled = false;
+          }
+        };
+        btnPw.onclick = doAuth;
+        pwInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); doAuth(); }
+        });
+        pwInput.focus();
+      }
     })();
   </script>
 </body>
